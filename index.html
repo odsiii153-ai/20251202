@@ -1,0 +1,199 @@
+<!DOCTYPE html> <!-- 指定 HTML5 文件格式 -->
+<html lang="zh-Hant"> <!-- 設定頁面語言為繁體中文 -->
+  <head> <!-- 開始頁面資訊區 -->
+    <meta charset="utf-8" /> <!-- 使用 UTF-8 顯示繁體中文 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- 配合不同裝置的螢幕寬度 -->
+    <title>薰衣草雲端小島</title> <!-- 設定瀏覽器分頁標題 -->
+    <link rel="stylesheet" href="style.css" /> <!-- 載入場景與介面的樣式 -->
+    <script src="libraries/p5.min.js"></script> <!-- 載入 p5.js 介面與互動函式庫 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script> <!-- 載入 Three.js 3D 繪圖函式庫 -->
+  </head> <!-- 結束頁面資訊區 -->
+  <body> <!-- 開始頁面內容區 -->
+    <main id="authGate" class="auth-gate" aria-labelledby="authTitle"> <!-- 建立進入 3D 小島前的登島通行證視窗 -->
+      <section class="auth-card" aria-describedby="authDescription"> <!-- 建立毛玻璃風格的登入卡片 -->
+        <div class="auth-cloud" aria-hidden="true">☁</div> <!-- 顯示雲朵裝飾圖示 -->
+        <p class="auth-eyebrow">LAVENDER CLOUD ISLAND</p> <!-- 顯示小島英文識別文字 -->
+        <h1 id="authTitle">雲端登島通行證</h1> <!-- 顯示登入視窗標題 -->
+        <p id="authDescription" class="auth-description">GitHub 正式登入尚未開放，你可以先以訪客身分探索小島。</p> <!-- 說明正式登入狀態及訪客模式 -->
+        <button id="githubLoginButton" class="auth-button github-button" type="button" disabled aria-describedby="authStatus"> <!-- 保留 GitHub 登入入口並明確停用尚未開放的驗證 -->
+          <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true"> <!-- 建立 GitHub 圖示 -->
+            <path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.47 2.26 4.12 1.59v-1.44c-2.51-.28-5.15-1.26-5.15-5.6 0-1.24.44-2.24 1.15-3.03-.12-.28-.5-1.43.11-2.98 0 0 .94-.3 3.06 1.16a10.6 10.6 0 0 1 5.57 0c2.13-1.46 3.06-1.16 3.06-1.16.61 1.55.23 2.7.11 2.98.72.79 1.15 1.79 1.15 3.03 0 4.35-2.64 5.31-5.16 5.59v2.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/> <!-- 繪製 GitHub 識別圖案 -->
+          </svg> <!-- 結束 GitHub 圖示 -->
+          <span>GitHub 登入（尚未開放）</span> <!-- 說明正式帳號登入尚未啟用 -->
+        </button> <!-- 結束 GitHub 登島按鈕 -->
+        <p id="authStatus" class="auth-status" role="status" aria-live="polite">訪客探索不會驗證帳號，也不提供多人登入限制。</p> <!-- 明確說明訪客模式的功能邊界 -->
+        <label class="auth-nickname">暱稱（最多 12 個字）<input id="nicknameInput" type="text" maxlength="12" autocomplete="nickname" value="訪客探索者" /></label> <!-- 提供最多 12 字的安全暱稱輸入 -->
+        <button id="mockLoginButton" class="auth-button mock-button" type="button">✦　訪客探索</button> <!-- 以訪客身分進入小島 -->
+        <p class="auth-note">目前不會傳送或驗證任何 GitHub 授權資料。</p> <!-- 避免誤以為展示頁已提供正式驗證 -->
+      </section> <!-- 結束登入卡片 -->
+    </main> <!-- 結束登島通行證視窗 -->
+    <header id="gameHud" class="game-hud" aria-label="小島導覽與操作"> <!-- 建立不遮蔽場景的主要 HUD -->
+      <div class="world-brand"> <!-- 放置遊戲名稱及可點擊的階層導覽 -->
+        <strong class="game-title">薰衣草雲端小島</strong> <!-- 顯示遊戲名稱 -->
+        <nav id="worldBreadcrumb" class="world-breadcrumb" aria-label="目前觀察位置"> <!-- 顯示世界、島嶼與角色階層 -->
+          <button id="breadcrumbWorld" type="button" aria-label="返回全島總覽">世界</button> <!-- 點擊返回四島總覽 -->
+          <span id="breadcrumbIslandSeparator" hidden>›</span> <!-- 分隔世界與島嶼層級 -->
+          <button id="breadcrumbIsland" type="button" hidden></button> <!-- 點擊返回目前觀察島嶼 -->
+          <span id="breadcrumbCharacterSeparator" hidden>›</span> <!-- 分隔島嶼與角色層級 -->
+          <button id="breadcrumbCharacter" type="button" hidden></button> <!-- 點擊重新觀察已選取角色 -->
+        </nav> <!-- 結束階層導覽 -->
+      </div> <!-- 結束遊戲品牌與導覽 -->
+      <nav id="interactionModeControls" class="interaction-mode-controls" aria-label="遊戲操作模式"> <!-- 建立探索與角色遊玩的獨立切換入口 -->
+        <button id="exploreModeButton" type="button" aria-pressed="true">探索世界</button> <!-- 預設以相機與物件觀察方式操作 -->
+        <button id="playModeButton" type="button" aria-pressed="false">角色遊玩</button> <!-- 啟用玩家移動、尋路與 NPC 互動 -->
+      </nav> <!-- 結束操作模式切換 -->
+      <div class="player-actions" aria-label="玩家與設定"> <!-- 整合玩家資料、設定、說明及登出 -->
+        <aside id="playerStatus" class="player-status" aria-label="訪客狀態" hidden> <!-- 顯示目前訪客身分 -->
+          <img id="playerAvatar" class="player-avatar" alt="" /> <!-- 顯示玩家大頭貼 -->
+          <span class="player-identity"><span class="player-label">探索身分</span><strong id="playerLogin"></strong><span id="demoBadge" class="demo-badge">訪客</span></span> <!-- 顯示訪客名稱及身份 -->
+        </aside> <!-- 結束訪客狀態 -->
+        <button id="settingsButton" class="hud-icon-button" type="button" aria-label="開啟設定" title="設定">⚙</button> <!-- 開啟飄雪、燈光及開發者工具設定 -->
+        <button id="helpButton" class="hud-icon-button" type="button" aria-label="查看操作說明" title="操作說明">？</button> <!-- 重新開啟操作提示 -->
+        <button id="logoutButton" class="hud-quiet-button" type="button">離開</button> <!-- 結束訪客探索並返回登島畫面 -->
+      </div> <!-- 結束玩家操作 -->
+    </header> <!-- 結束主要 HUD -->
+    <nav id="islandLabelLayer" class="island-label-layer" aria-label="點選島嶼直接觀察"></nav> <!-- 由場景投影定位四座可點選的島名標籤 -->
+    <div id="worldHoverTooltip" class="world-hover-tooltip" role="status" hidden></div> <!-- 顯示滑鼠目前指向的可互動物件名稱 -->
+    <aside id="quizScoreHud" class="quiz-score-hud" role="status" aria-live="polite">數學題 0 / 6</aside> <!-- 顯示六題基礎數學的左上角答對進度 -->
+    <aside id="multiplayerStatus" class="multiplayer-status" role="status" aria-live="polite">多人：未連線（缺少 mp.js）</aside> <!-- 明確顯示多人模組尚未由專案提供 -->
+    <aside id="movementDebugPanel" class="movement-debug-panel" aria-live="polite" hidden></aside> <!-- 按 C 顯示模式、輸入鎖、按鍵及碰撞阻擋診斷 -->
+    <aside id="worldObjectCard" class="world-object-card" aria-label="場景物件資訊" aria-live="polite" hidden> <!-- 顯示所選島嶼、居民、建築或集章點資訊 -->
+      <header class="world-object-card-header"> <!-- 顯示分類與關閉操作 -->
+        <p id="worldObjectKind" class="world-object-kind"></p> <!-- 顯示物件類型 -->
+        <button id="worldObjectCloseButton" class="world-object-close" type="button" aria-label="關閉物件資訊">×</button> <!-- 取消物件選取並關閉資訊卡 -->
+      </header> <!-- 結束資訊卡標頭 -->
+      <h2 id="worldObjectName"></h2> <!-- 顯示角色、島嶼或建築名稱 -->
+      <p id="worldObjectLocation" class="world-object-location"></p> <!-- 顯示所屬島嶼與角色目前活動狀態 -->
+      <p id="worldObjectDescription" class="world-object-description"></p> <!-- 顯示島嶼統計或物件介紹 -->
+      <p id="worldObjectStatus" class="world-object-status" role="status" hidden></p> <!-- 回報尋路與互動結果 -->
+      <div class="world-object-actions"> <!-- 放置依物件類型顯示的觀察與互動操作 -->
+        <button id="worldObjectPrimaryAction" type="button" hidden></button> <!-- 前往島嶼、集章地點或 NPC 互動 -->
+        <button id="worldObjectObserveButton" type="button" hidden>近距離觀察</button> <!-- 將相機移近角色但不持續追蹤 -->
+        <button id="worldObjectTrackButton" type="button" hidden>追蹤角色</button> <!-- 開始或解除既有角色相機追蹤 -->
+        <button id="worldObjectEditButton" type="button" hidden>編輯角色</button> <!-- 僅在既有角色編輯器面板存在時提供入口 -->
+      </div> <!-- 結束物件資訊卡操作 -->
+    </aside> <!-- 結束場景物件資訊卡 -->
+    <section id="passportHud" class="passport-hud" aria-label="探險護照集章進度"> <!-- 在場景下方呈現五個地點的集章狀態 -->
+      <div class="passport-heading"><span>✦ 探險護照</span><strong id="passportCount">0 / 5</strong></div> <!-- 顯示集章總進度 -->
+      <div class="passport-progress" aria-hidden="true"><span id="passportProgressBar"></span></div> <!-- 以進度條呈現目前集章比例 -->
+      <button id="passportToggle" class="passport-toggle" type="button" aria-expanded="false">查看五個探索地點</button> <!-- 展開可選取的集章目的地 -->
+      <div id="passportStampList" class="passport-stamp-list" hidden></div> <!-- 由場景資料動態建立集章地點按鈕 -->
+    </section> <!-- 結束探險護照 -->
+    <nav class="world-tool-bar" aria-label="世界觀察快捷操作"> <!-- 建立右下角的常用相機工具列 -->
+      <button id="worldZoomOutButton" type="button" aria-label="縮小世界" title="縮小世界">−</button> <!-- 平滑縮小場景 -->
+      <output id="quickZoomValue" aria-live="polite">1.0×</output> <!-- 顯示目前觀察倍率 -->
+      <button id="worldZoomInButton" type="button" aria-label="放大觀察" title="放大觀察">＋</button> <!-- 平滑放大場景 -->
+      <span class="toolbar-divider" aria-hidden="true"></span> <!-- 分隔縮放與定位操作 -->
+      <button id="worldOverviewButton" type="button" aria-label="返回全島總覽" title="返回世界">⌂</button> <!-- 一次點擊返回全島總覽 -->
+      <button id="findPlayerButton" type="button" aria-label="尋找我的角色" title="尋找自己">◎</button> <!-- 一次點擊追蹤玩家角色 -->
+    </nav> <!-- 結束浮動工具列 -->
+    <aside id="characterEditorPanel" class="character-editor-panel" aria-label="角色造型設定" hidden> <!-- 建立主動開啟的角色設定面板 -->
+      <header class="editor-header"><div><p>角色造型</p><h2 id="characterEditorName">選取角色</h2></div><button id="characterEditorCancelButton" type="button" aria-label="取消編輯並關閉">×</button></header> <!-- 顯示角色名稱與關閉操作 -->
+      <p class="character-editor-meta"><span id="characterEditorRole"></span><span id="characterEditorIsland"></span><code id="characterEditorId"></code></p> <!-- 顯示角色分類、所屬島嶼與固定 ID -->
+      <form id="characterEditorForm" class="character-editor-content"> <!-- 建立使用既有 profile path 的角色設定表單 -->
+        <fieldset><legend>外觀</legend> <!-- 分組顯示基本角色造型 -->
+          <label>角色名稱<input type="text" maxlength="24" data-profile-path="name" /></label> <!-- 編輯顯示名稱並同步角色標籤 -->
+          <label>髮型<select data-profile-path="appearance.hairStyle"><option value="short">短髮</option><option value="medium">中長髮</option><option value="long">長髮</option><option value="curly">捲髮</option><option value="ponytail">馬尾</option><option value="bun">包子頭</option></select></label> <!-- 選擇既有六種髮型 -->
+          <div class="editor-color-grid"><label>髮色<input type="color" data-profile-path="appearance.hairColor" /></label><label>膚色<input type="color" data-profile-path="appearance.skinColor" /></label><label>上衣<input type="color" data-profile-path="outfit.topColor" /></label></div> <!-- 編輯角色髮色、膚色與上衣色 -->
+          <label>表情<select data-profile-path="appearance.faceExpression"><option value="happy">開心</option><option value="smile">微笑</option><option value="neutral">平靜</option><option value="surprised">驚喜</option></select></label> <!-- 選擇已實作的角色表情 -->
+          <label>服裝<select data-profile-path="outfit.type"><option value="tshirt">T 恤</option><option value="shirt">襯衫</option><option value="sweater">毛衣</option><option value="jacket">外套</option><option value="overalls">吊帶褲</option><option value="skirt">裙裝</option><option value="winter">冬季服裝</option><option value="uniform">工作制服</option></select></label> <!-- 使用既有低多邊形服裝類型 -->
+          <label class="editor-check"><input type="checkbox" data-profile-path="accessories.glasses.enabled" />眼鏡</label> <!-- 即時切換角色眼鏡 -->
+          <label class="editor-check"><input type="checkbox" data-profile-path="accessories.scarf.enabled" />圍巾</label> <!-- 即時切換角色圍巾 -->
+          <label class="editor-check"><input type="checkbox" data-profile-path="accessories.backpack.enabled" />背包</label> <!-- 即時切換角色背包 -->
+        </fieldset> <!-- 結束角色外觀欄位 -->
+        <details class="editor-advanced"><summary>進階設定</summary> <!-- 將行為參數預設收合 -->
+          <label>身體比例<input type="range" min="0.8" max="1.2" step="0.05" data-profile-path="appearance.bodyScale" /></label> <!-- 調整角色身體比例 -->
+          <label>整體比例<input type="range" min="0.85" max="1.2" step="0.05" data-profile-path="appearance.scale" /></label> <!-- 調整 Q 版角色整體比例 -->
+          <label>行走速度<input type="range" min="0.6" max="1.5" step="0.05" data-profile-path="behavior.walkSpeed" /></label> <!-- 調整原有 NPC 行走速度倍率 -->
+          <label>漫遊距離偏好<input type="range" min="0.8" max="3.5" step="0.1" data-profile-path="behavior.wanderRadius" /></label> <!-- 調整同島目的地距離偏好，不限制跨島漫遊 -->
+          <div class="developer-character-fields"><label class="editor-check"><input type="checkbox" data-profile-path="physics.collisionEnabled" />碰撞預留開關</label><label class="editor-check"><input type="checkbox" data-profile-path="pet.enabled" />寵物預留設定（未實作跟隨）</label><label>寵物種類<select data-profile-path="pet.type"><option value="">未設定</option><option value="cat">貓咪</option><option value="dog">狗狗</option><option value="rabbit">兔子</option><option value="hedgehog">刺蝟</option><option value="fox">小狐狸</option></select></label></div> <!-- 將碰撞及寵物預留欄位限制在開發者模式 -->
+        </details> <!-- 結束進階設定 -->
+      </form> <!-- 結束角色設定表單 -->
+      <p id="characterEditorStatus" class="character-editor-status" role="status" aria-live="polite"></p> <!-- 顯示預覽、儲存及錯誤狀態 -->
+      <div class="character-editor-actions"><button id="characterEditorResetButton" type="button">恢復預設</button><button id="characterEditorSaveButton" type="button">儲存造型</button></div> <!-- 提供預設還原與本機儲存操作 -->
+    </aside> <!-- 結束角色設定面板 -->
+    <section id="settingsDialog" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden> <!-- 建立集中式場景設定視窗 -->
+      <div class="modal-card settings-card"><button id="settingsCloseButton" class="modal-close" type="button" aria-label="關閉設定">×</button><p class="modal-kicker">LAVENDER CLOUD ISLAND</p><h2 id="settingsTitle">小島設定</h2> <!-- 顯示設定視窗標題 -->
+        <label class="setting-row"><span><strong>飄雪</strong><small>切換場景中的立體雪花</small></span><input id="snowSettingToggle" type="checkbox" checked /></label> <!-- 將原有飄雪功能移入設定 -->
+        <label class="setting-row"><span><strong>節慶燈光</strong><small>切換場景裝飾燈</small></span><input id="lightsSettingToggle" type="checkbox" checked /></label> <!-- 將原有裝飾燈功能移入設定 -->
+        <button id="developerModeToggle" class="modal-secondary-button" type="button" aria-pressed="false">顯示開發者工具</button> <!-- 顯示或隱藏既有技術相機設定 -->
+        <p id="developerModeStatus" class="modal-note" role="status"></p> <!-- 顯示開發者工具狀態 -->
+      </div> <!-- 結束設定視窗卡片 -->
+    </section> <!-- 結束設定視窗 -->
+    <section id="guideDialog" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden> <!-- 建立首次登島及可重開的操作提示 -->
+      <div class="modal-card guide-card"><button id="guideCloseButton" class="modal-close" type="button" aria-label="關閉操作說明">×</button><p class="modal-kicker">旅程小提示</p><h2 id="guideTitle">開始探索雲端小島</h2> <!-- 顯示簡短新手提示 -->
+        <ol><li>點擊島嶼，平滑移入島上觀察。</li><li>拖曳移動視角，滾輪或雙指縮放。</li><li>點擊居民、房屋或攤位查看資訊。</li><li>切換「角色遊玩」後，可移動角色並與 NPC 互動。</li></ol> <!-- 提供四步驟操作說明 -->
+        <button id="guideDoneButton" class="modal-primary-button" type="button">開始探索</button> <!-- 關閉提示並記錄已完成首次引導 -->
+      </div> <!-- 結束操作提示卡 -->
+    </section> <!-- 結束操作提示 -->
+    <details id="developerPanel" class="developer-panel" hidden aria-label="開發者工具"> <!-- 將技術控制預設收納於開發者模式 -->
+      <summary>開發者工具</summary> <!-- 展開技術相機與資料檢視功能 -->
+      <p>相機參數與角色技術設定僅供測試使用。</p> <!-- 說明一般使用者不需操作的技術項目 -->
+    <details id="cameraPanel" class="camera-panel" open aria-label="小島相機控制"> <!-- 保留既有相機控制於開發者工具 -->
+      <summary>相機觀察</summary> <!-- 顯示相機面板開關與主題 -->
+      <div class="camera-panel-content"> <!-- 收納相機模式、縮放與角色操作 -->
+        <p id="cameraModeLabel" class="camera-mode-label" aria-live="polite">全島總覽</p> <!-- 顯示目前觀察模式與島嶼 -->
+        <div class="camera-mode-buttons"> <!-- 並排放置全島及自由探索模式 -->
+          <button id="cameraOverviewButton" type="button">全島總覽</button> <!-- 切換至涵蓋四島的自動總覽 -->
+          <button id="cameraFreeButton" type="button">自由探索</button> <!-- 解除角色跟隨以便手動觀察 -->
+        </div> <!-- 結束相機模式按鈕列 -->
+        <label for="cameraIslandSelect">單島觀察</label> <!-- 提示使用者選擇單一島嶼 -->
+        <select id="cameraIslandSelect" aria-label="選擇觀察島嶼"></select> <!-- 選擇並平滑聚焦指定浮島 -->
+        <label for="cameraCharacterSelect">角色觀察</label> <!-- 提示使用者點選或選擇要觀察的角色 -->
+        <select id="cameraCharacterSelect" aria-label="選擇觀察角色"></select> <!-- 列出依場景實際登記的玩家與居民 -->
+        <button id="cameraFocusButton" class="camera-focus-button" type="button" disabled>追蹤選取角色</button> <!-- 開始或解除所選角色的相機追蹤 -->
+        <div class="camera-zoom-controls" aria-label="縮放控制"> <!-- 建立縮放按鈕與即時倍率顯示 -->
+          <button id="cameraZoomOutButton" type="button" aria-label="縮小畫面">−</button> <!-- 平滑縮小微縮世界 -->
+          <output id="cameraZoomValue" aria-live="polite">1.0×</output> <!-- 顯示目前相機縮放倍率 -->
+          <button id="cameraZoomInButton" type="button" aria-label="放大畫面">＋</button> <!-- 平滑放大居民與建築 -->
+        </div> <!-- 結束縮放控制 -->
+        <button id="cameraResetButton" class="camera-reset-button" type="button">恢復預設視角</button> <!-- 將相機平滑重設為全島總覽 -->
+        <button id="cameraEditCharacterButton" type="button" disabled>編輯選取角色</button> <!-- 保留舊相機操作的角色編輯入口 -->
+      </div> <!-- 結束相機面板控制內容 -->
+    </details> <!-- 結束小島相機控制面板 -->
+    </details> <!-- 結束開發者工具面板 -->
+    <details id="worldInfoPanel" class="world-info-panel" aria-label="小島世界資訊"> <!-- 建立可收合且顯示實際物件數量的資訊面板 -->
+      <summary>世界資訊</summary> <!-- 顯示世界資訊面板開關 -->
+      <dl class="world-info-list"> <!-- 使用定義清單呈現目前場景統計 -->
+        <div><dt>島嶼</dt><dd id="worldIslandCount">0</dd></div> <!-- 顯示已建立的浮島數量 -->
+        <div><dt>居民</dt><dd id="worldResidentCount">0</dd></div> <!-- 顯示散步居民數量 -->
+        <div><dt>教師</dt><dd id="worldTeacherCount">0</dd></div> <!-- 顯示教師 NPC 數量 -->
+        <div><dt>島主</dt><dd id="worldOwnerCount">0</dd></div> <!-- 顯示島主 NPC 數量 -->
+        <div><dt>玩家</dt><dd id="worldPlayerCount">0</dd></div> <!-- 顯示場景玩家數量 -->
+        <div><dt>建築</dt><dd id="worldBuildingCount">0</dd></div> <!-- 顯示實際建立的城鎮房屋數量 -->
+        <div><dt>市集攤位</dt><dd id="worldStallCount">0</dd></div> <!-- 顯示實際建立的市集攤位數量 -->
+        <div><dt>動物</dt><dd id="worldAnimalCount">0</dd></div> <!-- 顯示森林動物 NPC 數量 -->
+        <div class="world-observed-row"><dt>目前觀察</dt><dd id="worldObservedIsland">全島總覽</dd></div> <!-- 顯示依相機焦點計算的觀察區域 -->
+      </dl> <!-- 結束世界統計清單 -->
+    </details> <!-- 結束小島世界資訊面板 -->
+    <main id="quizDialog" class="interaction-overlay" role="dialog" aria-modal="true" aria-labelledby="quizTitle" hidden> <!-- 建立依地點題數變化的數學測驗視窗 -->
+      <section class="interaction-card quiz-card"> <!-- 建立測驗內容卡片 -->
+        <button id="quizClose" class="dialog-close" type="button" aria-label="關閉測驗">×</button> <!-- 建立關閉測驗按鈕 -->
+        <p id="quizSubject" class="dialog-eyebrow"></p> <!-- 顯示目前島嶼測驗科目 -->
+        <h2 id="quizTitle">島嶼數學探索挑戰</h2> <!-- 顯示目前地點的數學測驗標題 -->
+        <p id="quizProgress" class="quiz-progress"></p> <!-- 顯示答題進度與目前得分 -->
+        <div class="quiz-progress-track"><span id="quizProgressBar"></span></div> <!-- 顯示全島六題答題進度條 -->
+        <h3 id="quizQuestion" class="quiz-question"></h3> <!-- 顯示目前題目文字 -->
+        <div id="quizAnswers" class="quiz-answers"></div> <!-- 放置四個選項按鈕 -->
+        <p id="quizFeedback" class="quiz-feedback" role="status" aria-live="polite"></p> <!-- 顯示答題結果與正確答案 -->
+        <button id="quizContinue" class="dialog-action" type="button" hidden>下一題</button> <!-- 建立前往下一題、完成地點或返回小島的按鈕 -->
+      </section> <!-- 結束測驗內容卡片 -->
+    </main> <!-- 結束老師測驗互動視窗 -->
+    <main id="storyDialog" class="interaction-overlay" role="dialog" aria-modal="true" aria-labelledby="storyTitle" hidden> <!-- 建立島主與森林動物介紹視窗 -->
+      <section class="interaction-card story-card"> <!-- 建立 NPC 對話內容卡片 -->
+        <button id="storyClose" class="dialog-close" type="button" aria-label="關閉介紹">×</button> <!-- 建立關閉 NPC 介紹按鈕 -->
+        <p class="dialog-eyebrow">島嶼人物誌</p> <!-- 顯示 NPC 介紹分類 -->
+        <h2 id="storyTitle"></h2> <!-- 顯示 NPC 或島主名稱 -->
+        <p id="storyDescription" class="story-description"></p> <!-- 顯示島嶼或動物介紹 -->
+        <button id="storyAction" class="dialog-action" type="button">繼續探索</button> <!-- 建立關閉介紹按鈕 -->
+      </section> <!-- 結束 NPC 對話內容卡片 -->
+    </main> <!-- 結束 NPC 介紹視窗 -->
+    <script> // 設定老師提供的全班共用多人伺服器網址
+      const SERVER_URL = "https://cfchen58.synology.me:3443"; // 保持前端連線目標為老師指定的 HTTPS 主機
+    </script> <!-- 讓後續載入的老師 mp.js 可讀取伺服器網址 -->
+    <script src="quiz-data.js"></script> <!-- 載入五個地點共六題的數學示例題庫 -->
+    <script src="quiz.js"></script> <!-- 載入 NPC 互動與五地點共六題測驗流程 -->
+    <script src="auth.js"></script> <!-- 載入登島介面與展示登入流程 -->
+    <script src="sketch.js"></script> <!-- 載入場景與操作程式 -->
+  </body> <!-- 結束頁面內容區 -->
+</html> <!-- 結束 HTML 文件 -->

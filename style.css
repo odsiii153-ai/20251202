@@ -1,0 +1,242 @@
+* { box-sizing: border-box; } /* 讓尺寸計算包含邊框與內距 */
+:root { --brand-lavender: #cbb8f2; --brand-lavender-deep: #8f7abb; --night: #11182c; --panel: rgba(25, 28, 48, 0.9); --panel-soft: rgba(255, 250, 255, 0.94); --text-main: #f7f1ff; --text-muted: #c9c0da; --text-dark: #392f4b; --cream: #fff3dc; --success: #8fe0aa; --warning: #f4d69f; --danger: #f2a4a4; --radius-card: 20px; --radius-control: 13px; --space-1: 6px; --space-2: 10px; --space-3: 16px; --space-4: 22px; --control-height: 44px; --shadow-soft: 0 12px 34px rgba(8, 8, 20, 0.24); --motion-fast: 160ms; --motion-smooth: 260ms; --z-scene: 0; --z-hud: 8; --z-popover: 14; --z-modal: 30; } /* 集中管理薰衣草小島的品牌色、間距、層級與互動節奏 */
+html, body { min-height: 100%; min-height: 100dvh; } /* 支援手機動態視窗高度 */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; } /* 讓場景鋪滿視窗並隱藏捲軸 */
+body { background: #101629; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; } /* 設定夜色底圖與繁體中文字型 */
+canvas { display: block; } /* 移除畫布下方的行內空白 */
+.three-canvas { position: fixed; inset: 0; z-index: 0; } /* 將 Three.js 畫布固定於最底層 */
+.p5Canvas { position: fixed; inset: 0; z-index: 1; } /* 將 p5.js 介面畫布疊在 3D 畫面上 */
+body:not(.island-entered) .three-canvas, body:not(.island-entered) .p5Canvas { filter: blur(7px) brightness(0.68); pointer-events: none; } /* 登入前模糊背景並阻止操作小島 */
+.auth-gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 22px; background: rgba(15, 17, 35, 0.3); } /* 建立覆蓋全畫面的登入遮罩 */
+.auth-gate[hidden] { display: none; } /* 在登入後確實移除遮罩以便操作場景 */
+.auth-card { width: min(440px, 100%); padding: 34px 32px 26px; border: 1px solid rgba(255, 255, 255, 0.38); border-radius: 28px; color: #f7f1ff; text-align: center; background: rgba(43, 39, 67, 0.78); box-shadow: 0 24px 80px rgba(11, 8, 24, 0.42); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); } /* 設定半透明毛玻璃通行證卡片 */
+.auth-cloud { width: 58px; height: 58px; margin: 0 auto 15px; border-radius: 20px; color: #fff; font-size: 32px; line-height: 58px; background: linear-gradient(145deg, #c9b9f4, #8e80c4); box-shadow: 0 8px 24px rgba(181, 159, 231, 0.28); } /* 製作薰衣草色雲朵裝飾 */
+.auth-eyebrow { margin: 0 0 9px; color: #c9bee8; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; } /* 設定英文識別文字 */
+.auth-card h1 { margin: 0; color: #fffaff; font-size: clamp(24px, 6vw, 30px); letter-spacing: 0.04em; } /* 設定通行證主標題 */
+.auth-description { margin: 12px 0 24px; color: #d3cde3; font-size: 14px; line-height: 1.8; } /* 設定登入說明文字 */
+.auth-button { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 11px; border: 0; border-radius: 15px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; transition: transform 160ms ease, filter 160ms ease; } /* 設定通用登入按鈕版型 */
+.auth-button:hover { filter: brightness(1.08); transform: translateY(-1px); } /* 提供滑鼠懸停回饋 */
+.auth-button:disabled { cursor: not-allowed; filter: grayscale(0.35); opacity: 0.62; transform: none; } /* 清楚顯示正式登入尚未開放 */
+.auth-button:focus-visible, .logout-button:focus-visible { outline: 3px solid #d5c6ff; outline-offset: 3px; } /* 提供鍵盤操作焦點提示 */
+.github-button { color: #fff; background: #25232d; } /* 設定 GitHub 按鈕深色樣式 */
+.github-icon { width: 22px; height: 22px; } /* 設定 GitHub 圖示尺寸 */
+.auth-status { min-height: 20px; margin: 12px 2px 0; color: #f0c98e; font-size: 12px; line-height: 1.6; } /* 顯示登入狀態與錯誤說明 */
+.auth-nickname { display: grid; gap: 7px; margin: 10px 0 14px; color: #d7cee8; font-size: 12px; text-align: left; } /* 建立暱稱欄位版型 */
+.auth-nickname input { width: 100%; min-height: 44px; padding: 0 13px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; color: #fff; font: inherit; background: rgba(255, 255, 255, 0.08); } /* 設定最多 12 字暱稱輸入外觀 */
+.quiz-score-hud { position: fixed; top: 18px; left: 18px; z-index: 8; min-height: 40px; display: flex; align-items: center; padding: 0 13px; border: 1px solid rgba(238, 225, 255, 0.24); border-radius: 13px; color: #fff3dc; font-size: 13px; font-weight: 700; background: rgba(25, 28, 48, 0.88); box-shadow: 0 8px 24px rgba(8, 8, 20, 0.22); } /* 固定顯示六題答對進度 */
+.multiplayer-status { position: fixed; top: 66px; left: 18px; z-index: 8; min-height: 34px; display: flex; align-items: center; padding: 0 12px; border: 1px solid rgba(238, 225, 255, 0.18); border-radius: 11px; color: #dcd3ec; font-size: 11px; background: rgba(25, 28, 48, 0.82); } /* 顯示多人連線狀態且不偽裝已連線 */
+.movement-debug-panel { position: fixed; top: 108px; left: 18px; z-index: 12; max-width: min(340px, calc(100vw - 36px)); padding: 10px 12px; border: 1px solid rgba(238, 225, 255, 0.24); border-radius: 11px; color: #fff3dc; font: 11px/1.65 "Microsoft JhengHei", sans-serif; white-space: pre-line; background: rgba(25, 28, 48, 0.94); box-shadow: 0 8px 24px rgba(8, 8, 20, 0.24); pointer-events: none; } /* 以 C 鍵顯示易讀的控制鎖定及碰撞診斷 */
+.movement-debug-panel[hidden] { display: none; } /* 關閉除錯時完全移除診斷面板 */
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 13px 0; color: #a9a0bf; font-size: 11px; } /* 排列登入方式分隔線 */
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; content: ""; background: rgba(255, 255, 255, 0.16); } /* 繪製登入方式分隔線 */
+.mock-button { color: #372c4e; background: #e7dcff; } /* 設定開發者模擬登入按鈕 */
+.auth-note { margin: 15px 0 0; color: #aaa3ba; font-size: 11px; line-height: 1.7; } /* 說明展示登入的限制 */
+.player-status { position: fixed; top: 198px; left: 22px; z-index: 5; display: flex; min-height: 62px; align-items: center; gap: 11px; padding: 9px 12px; border: 1px solid rgba(238, 225, 255, 0.2); border-radius: 17px; color: #f7f1ff; background: rgba(17, 22, 40, 0.88); box-shadow: 0 8px 24px rgba(10, 10, 20, 0.2); backdrop-filter: blur(12px); } /* 將玩家狀態欄放在遊戲進度面板下方 */
+.player-status[hidden] { display: none; } /* 隱藏尚未登入時的玩家狀態欄 */
+.player-avatar { width: 40px; height: 40px; flex: 0 0 auto; border: 2px solid #d5c6ff; border-radius: 50%; object-fit: cover; background: #8e80c4; } /* 顯示圓形玩家大頭貼 */
+.player-identity { display: grid; min-width: 90px; gap: 2px; } /* 堆疊玩家狀態欄中的身份文字 */
+.player-label { color: #bdb4d4; font-size: 10px; } /* 標示登島身份欄位 */
+.player-identity strong { max-width: 130px; overflow: hidden; color: #fff; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; } /* 顯示並截斷過長的帳號名稱 */
+.demo-badge { width: fit-content; color: #d7c8ff; font-size: 8px; font-weight: 700; letter-spacing: 0.12em; } /* 標記目前為模擬登入 */
+.logout-button { margin-left: 5px; padding: 8px 11px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; color: #e8defc; cursor: pointer; font: inherit; font-size: 11px; background: rgba(255, 255, 255, 0.07); } /* 設定玩家登出按鈕 */
+.interaction-overlay { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 20px; background: rgba(13, 16, 33, 0.58); backdrop-filter: blur(7px); } /* 建立 NPC 對話與答題遮罩 */
+.interaction-overlay[hidden] { display: none; } /* 關閉時完整隱藏互動遮罩 */
+.interaction-card { position: relative; width: min(520px, 100%); max-height: min(760px, 92vh); overflow-y: auto; padding: 30px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 25px; color: #f7f1ff; background: rgba(39, 36, 61, 0.96); box-shadow: 0 25px 80px rgba(8, 8, 20, 0.45); } /* 設定問答與介紹卡片 */
+.dialog-close { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border: 0; border-radius: 50%; color: #f7f1ff; cursor: pointer; font-size: 23px; background: rgba(255, 255, 255, 0.1); } /* 設定右上角關閉按鈕 */
+.dialog-eyebrow { margin: 0 0 8px; color: #cbb8f1; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; } /* 設定互動視窗分類文字 */
+.interaction-card h2 { margin: 0 40px 10px 0; color: #fff; font-size: 24px; } /* 設定 NPC 對話與測驗標題 */
+.quiz-progress { margin: 12px 0 8px; color: #ded5ee; font-size: 12px; } /* 顯示五題答題數與分數 */
+.quiz-progress-track { height: 7px; overflow: hidden; border-radius: 8px; background: rgba(255, 255, 255, 0.13); } /* 建立答題進度條底槽 */
+.quiz-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a68be1, #e5c4a4); transition: width 180ms ease; } /* 顯示已作答題數 */
+.quiz-question { min-height: 58px; margin: 24px 0 16px; color: #fff; font-size: 18px; line-height: 1.6; } /* 設定目前題目文字 */
+.quiz-answers { display: grid; gap: 10px; } /* 垂直排列四個可選答案 */
+.answer-option { width: 100%; padding: 13px 15px; border: 1px solid rgba(255, 255, 255, 0.17); border-radius: 13px; color: #eee8f8; cursor: pointer; font: inherit; text-align: left; background: rgba(255, 255, 255, 0.07); } /* 設定可互動答案選項 */
+.answer-option:hover:not(:disabled) { border-color: #cab5f5; background: rgba(202, 181, 245, 0.13); } /* 提供答案選項懸停回饋 */
+.answer-option:disabled { cursor: default; } /* 選答後停用重複點擊 */
+.answer-option.is-correct { border-color: #80d5a0; color: #e7ffef; background: rgba(60, 148, 96, 0.3); } /* 標記正確答案 */
+.answer-option.is-wrong { border-color: #e89a9a; color: #fff0ef; background: rgba(158, 69, 74, 0.28); } /* 標記答錯的選項 */
+.quiz-feedback { min-height: 42px; margin: 14px 0 6px; color: #f1d5a6; font-size: 13px; line-height: 1.65; } /* 顯示答對提示或正確答案 */
+.story-description { margin: 14px 0 25px; color: #e0d9eb; font-size: 15px; line-height: 1.9; } /* 設定島主與動物介紹段落 */
+.dialog-action { min-height: 44px; padding: 0 22px; border: 0; border-radius: 13px; color: #382d4f; cursor: pointer; font: inherit; font-weight: 700; background: #e5d8ff; } /* 設定繼續或下一題操作按鈕 */
+.dialog-action:hover { filter: brightness(1.06); } /* 提供互動按鈕懸停回饋 */
+.camera-panel, .world-info-panel, .character-editor-panel { position: fixed; z-index: 8; border: 1px solid rgba(238, 225, 255, 0.24); border-radius: 17px; color: #f7f1ff; background: rgba(25, 28, 48, 0.88); box-shadow: 0 12px 34px rgba(8, 8, 20, 0.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); } /* 設定半透明觀察與角色編輯面板共用風格 */
+.camera-panel { top: 18px; right: 18px; width: min(278px, calc(100vw - 36px)); max-height: calc(100vh - 36px); overflow-y: auto; } /* 將相機控制放在右上方並限制不超出視窗 */
+.world-info-panel { top: 18px; right: 310px; width: min(230px, calc(100vw - 330px)); max-width: 230px; } /* 將可收合世界資訊放在相機控制左側 */
+.character-editor-panel { right: 18px; bottom: 18px; width: min(310px, calc(100vw - 36px)); max-height: min(58vh, 680px); overflow: auto; } /* 將可收合角色設定放在右下方並限制高度 */
+.camera-panel summary, .world-info-panel summary, .character-editor-panel summary { padding: 12px 15px; color: #eee5ff; cursor: pointer; font-size: 13px; font-weight: 700; list-style-position: inside; } /* 設定可鍵盤操作的觀察面板標題 */
+.character-editor-content { display: grid; gap: 9px; padding: 0 13px 13px; } /* 垂直排列可編輯外觀及設定欄位 */
+.character-editor-content fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 10px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; } /* 以細緻分組呈現基本、外觀與進階資料 */
+.character-editor-content legend { padding: 0 5px; color: #e8dcff; font-size: 11px; font-weight: 700; } /* 突出角色設定分組標題 */
+.character-editor-content label { display: grid; gap: 5px; color: #d3cbe3; font-size: 10px; } /* 對齊欄位說明與輸入控制 */
+.character-editor-content input:not([type="checkbox"]):not([type="range"]), .character-editor-content select { width: 100%; min-width: 0; min-height: 32px; padding: 5px 8px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; color: #f7f1ff; font: inherit; font-size: 11px; background: rgba(255, 255, 255, 0.08); } /* 設定文字、色彩及下拉欄位的共通樣式 */
+.character-editor-content select option { color: #302a40; background: #f4edff; } /* 確保編輯器選項文字清楚易讀 */
+.character-editor-content input[type="color"] { height: 34px; padding: 3px !important; cursor: pointer; } /* 提供容易點選的角色色彩控制 */
+.character-color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } /* 並排顯示膚色、髮色或衣物色彩 */
+.character-editor-content .character-editor-check { display: flex; align-items: center; gap: 8px; min-height: 26px; cursor: pointer; } /* 讓配件與碰撞設定以勾選操作呈現 */
+.character-editor-check input { accent-color: #bda9ec; } /* 使用薰衣草色核取方塊 */
+.character-editor-content .character-range { grid-template-columns: 1fr; gap: 3px; } /* 以短標籤與滑桿編輯連續數值 */
+.character-range input[type="range"] { width: 100%; accent-color: #bda9ec; } /* 使用一致的滑桿高亮色 */
+.character-editor-meta { display: flex; justify-content: space-between; gap: 8px; color: #c9c0da; font-size: 10px; } /* 對齊不可變角色識別及分類資料 */
+.character-editor-meta code { color: #fff3dc; font-size: 9px; } /* 顯示固定角色唯一 ID */
+.character-editor-status { min-height: 30px; margin: 0; color: #eadfff; font-size: 10px; line-height: 1.55; } /* 呈現選角、預覽、儲存及錯誤狀態 */
+.character-editor-note { margin: 0; color: #e6c99b; font-size: 9px; line-height: 1.6; } /* 明確說明尚未實作寵物行為 */
+.character-editor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } /* 並排放置恢復預設及儲存操作 */
+.character-editor-actions button { min-height: 36px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; color: #f7f1ff; cursor: pointer; font: inherit; font-size: 11px; background: rgba(255, 255, 255, 0.08); } /* 設定個人化儲存按鈕 */
+.character-editor-actions button:last-child { color: #332b46; font-weight: 700; background: #e5d8ff; } /* 突出角色設定儲存操作 */
+.character-editor-content :focus-visible, .character-editor-panel summary:focus-visible { outline: 2px solid #d5c6ff; outline-offset: 2px; } /* 提供角色編輯器清楚的鍵盤焦點提示 */
+.camera-panel-content { display: grid; gap: 9px; padding: 0 14px 14px; } /* 堆疊相機模式、選擇器與縮放控制 */
+.camera-mode-label { margin: 0; padding: 8px 10px; border-radius: 10px; color: #e0d5f8; font-size: 11px; line-height: 1.5; background: rgba(255, 255, 255, 0.07); } /* 顯示目前觀察模式與島嶼 */
+.camera-mode-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } /* 並排配置全景與自由探索按鈕 */
+.camera-panel button, .camera-panel select { min-width: 0; min-height: 36px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; color: #f7f1ff; font: inherit; font-size: 11px; background: rgba(255, 255, 255, 0.08); } /* 統一相機面板按鈕與選擇器外觀 */
+.camera-panel button { padding: 7px 9px; cursor: pointer; } /* 設定相機控制按鈕的可操作尺寸 */
+.camera-panel button:hover:not(:disabled) { border-color: rgba(220, 202, 255, 0.58); background: rgba(203, 183, 244, 0.2); } /* 提供相機按鈕懸停回饋 */
+.camera-panel button:focus-visible, .camera-panel select:focus-visible, .world-info-panel summary:focus-visible { outline: 2px solid #d5c6ff; outline-offset: 2px; } /* 提供觀察介面的鍵盤焦點提示 */
+.camera-panel button:disabled { cursor: not-allowed; opacity: 0.48; } /* 明確顯示尚未選取角色時無法追蹤 */
+.camera-panel label { margin-top: 2px; color: #c9c0da; font-size: 10px; } /* 區分單島與角色選擇欄位標籤 */
+.camera-panel select { width: 100%; padding: 0 9px; } /* 讓島嶼與角色下拉選單填滿面板 */
+.camera-panel select option { color: #302a40; background: #f4edff; } /* 確保選項清楚可讀 */
+.camera-focus-button { color: #332b46 !important; font-weight: 700 !important; background: #e5d8ff !important; } /* 突出角色追蹤與解除追蹤操作 */
+.camera-zoom-controls { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 8px; } /* 排列縮小、倍率讀值與放大按鈕 */
+.camera-zoom-controls button { font-size: 18px; line-height: 1; } /* 放大縮放符號方便滑鼠與觸控操作 */
+.camera-zoom-controls output { color: #ffe4bb; font-size: 12px; font-weight: 700; text-align: center; } /* 突出顯示目前縮放倍率 */
+.camera-reset-button { width: 100%; color: #e8defc !important; } /* 讓恢復預設視角按鈕填滿控制面板 */
+.world-info-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin: 0; padding: 0 14px 14px; } /* 以雙欄呈現場景實際物件統計 */
+.world-info-list div { display: flex; justify-content: space-between; gap: 6px; color: #c9c0da; font-size: 10px; } /* 對齊每個場景數量標籤與數值 */
+.world-info-list dd { margin: 0; color: #fff3dc; font-weight: 700; } /* 突出顯示場景統計數量 */
+.world-info-list .world-observed-row { grid-column: 1 / -1; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.12); } /* 讓目前觀察區域佔滿資訊列寬 */
+.world-info-list .world-observed-row dd { max-width: 145px; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; } /* 避免角色名稱過長撐開資訊面板 */
+@media (max-width: 600px) { .auth-card { padding: 29px 22px 23px; } .player-status { top: 198px; left: 22px; } } /* 調整窄螢幕登入與狀態欄尺寸 */
+@media (max-width: 720px) { .camera-panel { top: auto; right: 12px; bottom: 76px; width: min(248px, calc(100vw - 24px)); max-height: 44vh; } .world-info-panel { top: 12px; right: 12px; width: min(205px, calc(100vw - 24px)); } .character-editor-panel { right: 12px; bottom: 12px; width: min(300px, calc(100vw - 24px)); max-height: 48vh; } .camera-panel summary, .world-info-panel summary, .character-editor-panel summary { padding: 10px 12px; } } /* 避免窄螢幕的觀察面板遮住左側進度與底部操作 */
+.interaction-mode-controls { position: fixed; top: 18px; left: 50%; z-index: 9; display: flex; align-items: center; gap: 5px; padding: 5px; border: 1px solid rgba(238, 225, 255, 0.24); border-radius: 15px; color: #e8defc; background: rgba(25, 28, 48, 0.88); box-shadow: 0 8px 24px rgba(8, 8, 20, 0.22); backdrop-filter: blur(12px); transform: translateX(-50%); } /* 以小型置中控制列切換操作模式 */
+.interaction-mode-controls span { padding: 0 7px; color: #c9c0da; font-size: 10px; white-space: nowrap; } /* 標示操作模式控制列 */
+.interaction-mode-controls button, .island-label-button, .world-object-actions button { min-height: 34px; padding: 7px 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; color: #f7f1ff; cursor: pointer; font: inherit; font-size: 11px; background: rgba(255, 255, 255, 0.08); } /* 統一模式、島名與情境操作按鈕 */
+.interaction-mode-controls button[aria-pressed="true"] { border-color: rgba(220, 202, 255, 0.7); color: #342b4c; font-weight: 700; background: #e5d8ff; } /* 突出目前正在使用的操作模式 */
+.interaction-mode-controls button:focus-visible, .island-label-button:focus-visible, .world-object-card button:focus-visible { outline: 2px solid #d5c6ff; outline-offset: 2px; } /* 提供新增探索控制的鍵盤焦點提示 */
+.island-label-layer { position: fixed; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; } /* 讓島名標籤跟隨島嶼投影且不阻擋其他空白場景 */
+.island-label-button { position: absolute; min-height: 32px; border-color: rgba(228, 213, 255, 0.52); border-radius: 18px; color: #493c61; font-weight: 700; white-space: nowrap; background: rgba(246, 239, 255, 0.94); box-shadow: 0 5px 16px rgba(20, 14, 38, 0.28); pointer-events: auto; transform: translate(-50%, -50%); } /* 以薰衣草色膠囊按鈕提供直接島嶼入口 */
+.island-label-button[aria-current="true"] { border-color: #ffdfa3; background: #fff1d2; } /* 標示相機正在觀察的島嶼 */
+.world-hover-tooltip { position: fixed; z-index: 12; max-width: 220px; padding: 7px 11px; border: 1px solid rgba(239, 229, 255, 0.36); border-radius: 12px; color: #fff8e9; font-size: 11px; background: rgba(27, 24, 43, 0.92); box-shadow: 0 6px 18px rgba(10, 9, 20, 0.28); pointer-events: none; transform: translate(12px, 12px); } /* 顯示指向物件的簡短名稱而不遮擋滑鼠 */
+.world-object-card { position: fixed; top: 50%; right: 18px; z-index: 9; width: min(310px, calc(100vw - 36px)); max-height: min(72vh, 620px); overflow-y: auto; padding: 16px; border: 1px solid rgba(238, 225, 255, 0.28); border-radius: 18px; color: #f7f1ff; background: rgba(25, 28, 48, 0.92); box-shadow: 0 14px 38px rgba(8, 8, 20, 0.32); backdrop-filter: blur(14px); transform: translateY(-50%); } /* 在右側以緊湊資訊卡呈現目前選取物件 */
+.world-object-card[hidden], .world-object-status[hidden], .world-object-actions button[hidden] { display: none; } /* 確實隱藏尚未選取或不適用的資訊與操作 */
+.world-object-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; } /* 將分類提示與關閉按鈕放在同一列 */
+.world-object-kind { margin: 0; color: #d3c4f4; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; } /* 區分島嶼、居民、建築及任務類型 */
+.world-object-close { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; color: #f7f1ff; cursor: pointer; font-size: 20px; background: rgba(255, 255, 255, 0.1); } /* 提供容易辨識的取消選取入口 */
+.world-object-card h2 { margin: 4px 0 7px; color: #fff; font-size: 19px; } /* 突出顯示目前選取物件名稱 */
+.world-object-location, .world-object-description, .world-object-status { margin: 5px 0; color: #d3cde3; font-size: 11px; line-height: 1.65; } /* 清楚排列所屬島嶼、活動狀態及介紹 */
+.world-object-status { color: #f4d69f; } /* 以暖色顯示導航與互動狀態 */
+.world-object-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; } /* 依物件類型彈性排列操作按鈕 */
+.world-object-actions button { flex: 1 1 auto; color: #f7f1ff; } /* 讓物件操作按鈕在卡片內保持可點尺寸 */
+.world-object-actions button:first-child:not([hidden]) { color: #342b4c; font-weight: 700; background: #e5d8ff; } /* 突出主要的前往或互動操作 */
+@media (max-width: 720px) { .interaction-mode-controls { top: 12px; left: 12px; max-width: calc(100vw - 286px); transform: none; } .interaction-mode-controls span { display: none; } .interaction-mode-controls button { min-height: 32px; padding: 6px 8px; font-size: 10px; } .world-object-card { top: auto; right: 10px; bottom: 10px; left: 10px; width: auto; max-height: 34vh; padding: 12px; transform: none; } .world-object-card h2 { font-size: 16px; } .island-label-button { min-height: 30px; padding: 6px 9px; font-size: 10px; } } /* 讓手機上的模式按鈕與選取資訊保持緊湊 */
+
+.game-hud { position: fixed; inset: 0 0 auto; z-index: var(--z-hud); display: grid; grid-template-columns: minmax(190px, 1fr) auto minmax(230px, 1fr); align-items: center; gap: var(--space-3); min-height: 78px; padding: 10px 20px; border-bottom: 1px solid rgba(238, 225, 255, 0.1); color: var(--text-main); background: linear-gradient(180deg, rgba(15, 20, 38, 0.72), rgba(15, 20, 38, 0.04)); pointer-events: none; } /* 將導覽與玩家操作收於輕量頂部列 */
+.game-hud > * { pointer-events: auto; } /* 讓 HUD 自身控件可操作而空白處仍穿透場景 */
+.world-brand { display: grid; gap: 4px; min-width: 0; } /* 緊湊排列小島標題與導覽 */
+.game-title { color: #fff8ff; font-size: 16px; letter-spacing: 0.03em; text-shadow: 0 2px 10px rgba(16, 13, 30, 0.42); } /* 顯示品牌名稱並控制視覺重量 */
+.world-breadcrumb { display: flex; align-items: center; gap: 5px; min-width: 0; color: rgba(241, 232, 255, 0.72); font-size: 12px; } /* 以可點擊層級呈現觀察位置 */
+.world-breadcrumb button { max-width: 150px; overflow: hidden; padding: 2px 0; border: 0; color: inherit; cursor: pointer; font: inherit; text-overflow: ellipsis; white-space: nowrap; background: transparent; } /* 讓麵包屑可點擊且不撐開版面 */
+.world-breadcrumb button:hover { color: #fff2ca; } /* 提示可返回的導覽層級 */
+.interaction-mode-controls { position: static; justify-self: center; gap: 4px; padding: 4px; border: 1px solid rgba(238, 225, 255, 0.2); border-radius: 16px; background: rgba(25, 28, 48, 0.82); box-shadow: var(--shadow-soft); backdrop-filter: blur(9px); transform: none; } /* 將模式切換放在頂部中央並減少遮景 */
+.interaction-mode-controls button { min-height: var(--control-height); padding: 7px 15px; border-radius: 12px; font-size: 13px; } /* 提供容易辨識且可觸控的模式按鈕 */
+.player-actions { display: flex; justify-self: end; align-items: center; gap: 7px; } /* 將訪客身分與設定入口整合於右上角 */
+.player-status { position: static; z-index: auto; min-height: 44px; gap: 8px; padding: 4px 9px; border: 1px solid rgba(238, 225, 255, 0.16); border-radius: 15px; background: rgba(17, 22, 40, 0.68); box-shadow: none; backdrop-filter: blur(8px); } /* 縮小頂部訪客資訊避免遮蔽場景 */
+.player-status[hidden] { display: none; } /* 登入前隱藏訪客資訊 */
+.player-avatar { width: 32px; height: 32px; } /* 以小型頭像保留辨識度 */
+.player-identity { min-width: 75px; gap: 1px; } /* 縮短帳號身份欄 */
+.player-identity strong { max-width: 105px; font-size: 12px; } /* 防止長訪客名稱推擠工具 */
+.hud-icon-button, .hud-quiet-button { min-width: var(--control-height); min-height: var(--control-height); border: 1px solid rgba(238, 225, 255, 0.2); border-radius: 14px; color: var(--text-main); cursor: pointer; font: inherit; background: rgba(25, 28, 48, 0.78); box-shadow: 0 5px 16px rgba(8, 8, 20, 0.15); } /* 統一頂部設定、說明及離開操作 */
+.hud-icon-button { font-size: 19px; } /* 突出圖示操作 */
+.hud-quiet-button { padding: 0 12px; font-size: 12px; } /* 讓離開按鈕保持次要視覺 */
+.hud-icon-button:hover, .hud-quiet-button:hover { border-color: rgba(238, 225, 255, 0.54); background: rgba(132, 112, 172, 0.7); } /* 提供可辨識的懸停回饋 */
+.game-hud button:focus-visible, .world-tool-bar button:focus-visible, .passport-hud button:focus-visible, .world-info-panel summary:focus-visible { outline: 2px solid #fff0bf; outline-offset: 3px; } /* 提供 HUD 鍵盤焦點可見度 */
+.world-info-panel { top: auto; right: auto; bottom: calc(18px + env(safe-area-inset-bottom)); left: 18px; z-index: var(--z-hud); width: min(390px, calc(100vw - 36px)); max-width: none; overflow: hidden; border-color: rgba(238, 225, 255, 0.18); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-soft); backdrop-filter: blur(9px); } /* 將精簡資訊卡移到左下方 */
+.world-info-panel summary { display: grid; gap: 9px; padding: 12px 15px; list-style: none; } /* 讓資訊卡預設僅顯示標題及摘要 */
+.world-info-panel summary::-webkit-details-marker { display: none; } /* 隱藏原生三角形以保留自訂卡片版面 */
+.world-info-panel summary::after { color: #d7c6f4; content: "＋ 詳細統計"; font-size: 10px; } /* 明確提示摘要卡可點擊展開 */
+.world-info-panel[open] summary::after { content: "− 收合統計"; } /* 提示完整分類資訊可收合 */
+.world-info-title { color: var(--text-main); font-size: 13px; font-weight: 700; } /* 標示資訊卡標題 */
+.world-info-summary { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--text-muted); font-size: 11px; } /* 摘要顯示四項動態世界統計 */
+.world-info-summary b { margin-left: 3px; color: var(--cream); } /* 突出摘要數值 */
+.world-info-content { padding: 0 14px 13px; } /* 將詳細統計收於展開後 */
+.world-info-scope { margin: 0 0 7px; color: #d7c6f4; font-size: 12px; font-weight: 700; } /* 顯示全世界或目前觀察島 */
+.world-info-list { gap: 7px 14px; padding: 0; } /* 重新對齊詳細統計 */
+.world-info-list div { font-size: 12px; } /* 讓統計標籤符合一般介面文字大小 */
+.world-info-list dd { color: var(--cream); } /* 保持統計數值的清晰對比 */
+.passport-hud { position: fixed; right: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: var(--z-hud); width: min(250px, calc(100vw - 520px)); min-width: 190px; padding: 10px 13px; border: 1px solid rgba(238, 225, 255, 0.18); border-radius: 17px; color: var(--text-main); background: rgba(25, 28, 48, 0.8); box-shadow: 0 8px 24px rgba(8, 8, 20, 0.18); backdrop-filter: blur(8px); transform: translateX(50%); } /* 將集章護照置於底部中央並控制佔景寬度 */
+.passport-heading { display: flex; align-items: center; justify-content: space-between; font-size: 12px; } /* 排列護照標題與進度數字 */
+.passport-heading strong { color: var(--cream); } /* 突出集章進度 */
+.passport-progress { height: 4px; margin: 7px 0 4px; overflow: hidden; border-radius: 9px; background: rgba(255, 255, 255, 0.15); } /* 顯示簡潔的集章進度槽 */
+.passport-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #baa3ef, #f4ce91); transition: width var(--motion-smooth) ease; } /* 平滑呈現實際完成比例 */
+.passport-toggle { width: 100%; min-height: 30px; padding: 4px 0 0; border: 0; color: #d8cbed; cursor: pointer; font: inherit; font-size: 11px; text-align: left; background: transparent; } /* 提供展開任務地點的簡潔入口 */
+.passport-stamp-list { display: grid; gap: 5px; margin-top: 7px; } /* 以清單顯示可前往的集章地點 */
+.passport-stamp-list[hidden] { display: none; } /* 收合時不佔用場景空間 */
+.passport-stamp-button { display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 5px 9px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; color: var(--text-main); cursor: pointer; font: inherit; font-size: 11px; text-align: left; background: rgba(255, 255, 255, 0.06); } /* 將原有集章點做成可觸控的導覽項目 */
+.passport-stamp-button:hover { background: rgba(203, 183, 244, 0.18); } /* 顯示任務項目懸停狀態 */
+.passport-stamp-button .stamp-state { color: var(--text-muted); font-size: 10px; } /* 標示任務未完成或已取得 */
+.world-tool-bar { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: var(--z-hud); display: flex; align-items: center; gap: 5px; padding: 6px; border: 1px solid rgba(238, 225, 255, 0.2); border-radius: 17px; color: var(--text-main); background: rgba(25, 28, 48, 0.88); box-shadow: var(--shadow-soft); backdrop-filter: blur(9px); } /* 建立低調的右下角相機快捷工具列 */
+.world-tool-bar button { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; color: var(--text-main); cursor: pointer; font: inherit; font-size: 20px; background: rgba(255, 255, 255, 0.07); } /* 保證圖示操作符合觸控尺寸 */
+.world-tool-bar button:hover { color: var(--cream); background: rgba(203, 183, 244, 0.2); } /* 提供快捷工具回饋 */
+.world-tool-bar output { min-width: 42px; color: var(--cream); font-size: 11px; font-weight: 700; text-align: center; } /* 顯示即時縮放倍率 */
+.toolbar-divider { width: 1px; height: 26px; margin: 0 2px; background: rgba(255, 255, 255, 0.18); } /* 區分縮放與定位按鈕 */
+.world-object-card { top: 50%; right: 18px; z-index: var(--z-popover); width: min(320px, calc(100vw - 36px)); padding: 17px; border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow-soft); backdrop-filter: blur(9px); } /* 讓物件資訊卡緊湊且不搶走場景焦點 */
+.world-object-card h2 { font-size: 17px; } /* 控制物件標題層級 */
+.world-object-location, .world-object-description, .world-object-status { font-size: 13px; } /* 提高資訊文字閱讀性 */
+.world-object-actions button { min-height: var(--control-height); font-size: 12px; } /* 將角色資訊卡操作提升至觸控尺寸 */
+.camera-panel { position: static; width: auto; max-height: none; overflow: visible; border: 0; border-radius: 14px; background: transparent; box-shadow: none; backdrop-filter: none; } /* 將舊相機面板改為開發者工具內的精簡區塊 */
+.developer-panel { position: fixed; top: 88px; right: 18px; z-index: var(--z-popover); width: min(320px, calc(100vw - 36px)); max-height: calc(100dvh - 106px); overflow: auto; padding: 9px 13px; border: 1px solid rgba(238, 225, 255, 0.2); border-radius: 16px; color: var(--text-main); background: var(--panel); box-shadow: var(--shadow-soft); } /* 僅在開發者模式顯示技術面板 */
+.developer-panel[hidden] { display: none; } /* 預設不顯示開發者工具 */
+.developer-panel > summary { min-height: 42px; padding: 10px 4px; cursor: pointer; font-size: 13px; font-weight: 700; } /* 提供開發者工具收合入口 */
+.developer-panel > p { margin: 8px 3px 4px; color: var(--text-muted); font-size: 11px; line-height: 1.6; } /* 說明技術操作用途 */
+.developer-mode .developer-character-fields { display: grid; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.13); } /* 僅在開發者模式呈現寵物與碰撞預留參數 */
+.developer-character-fields { display: none; } /* 一般角色造型介面隱藏尚未實作的系統參數 */
+.character-editor-panel { position: fixed; top: 50%; right: 18px; bottom: auto; z-index: var(--z-popover); width: min(340px, calc(100vw - 36px)); max-height: min(78dvh, 720px); overflow: auto; padding: 16px; border: 1px solid rgba(238, 225, 255, 0.22); border-radius: var(--radius-card); color: var(--text-main); background: var(--panel); box-shadow: var(--shadow-soft); backdrop-filter: blur(9px); transform: translateY(-50%); } /* 主動開啟時以獨立卡片呈現角色預覽設定 */
+body.developer-mode .character-editor-panel { right: auto; left: 18px; } /* 開發工具顯示時將角色編輯器移至左側避免控件互相遮擋 */
+.character-editor-panel[hidden] { display: none; } /* 尚未編輯時完全隱藏角色面板 */
+.editor-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 排列角色標題與取消操作 */
+.editor-header p { margin: 0 0 3px; color: #d3c4f4; font-size: 11px; } /* 顯示造型設定小標 */
+.editor-header h2 { margin: 0; font-size: 17px; } /* 突出目前編輯角色 */
+.editor-header button { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; color: var(--text-main); cursor: pointer; font-size: 22px; background: rgba(255, 255, 255, 0.08); } /* 以觸控尺寸提供取消入口 */
+.character-editor-meta { margin: 8px 0 12px; align-items: center; font-size: 11px; } /* 顯示固定角色資訊 */
+.character-editor-meta code { font-size: 9px; } /* 保持唯一 ID 緊湊 */
+.character-editor-content { gap: 12px; padding: 0; } /* 減少表單外層空白 */
+.character-editor-content fieldset { gap: 10px; padding: 12px; } /* 清晰分組外觀控制 */
+.character-editor-content legend { font-size: 12px; } /* 提高分組標題辨識 */
+.character-editor-content label { gap: 5px; font-size: 12px; } /* 使用一般介面字級 */
+.character-editor-content input:not([type="checkbox"]):not([type="range"]), .character-editor-content select { min-height: 40px; font-size: 12px; } /* 提高編輯欄位觸控尺寸 */
+.editor-color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } /* 並排顯示主要顏色控制 */
+.editor-color-grid input[type="color"] { min-height: 44px; } /* 讓色彩選擇器可觸控 */
+.character-editor-content .editor-check { display: flex; align-items: center; min-height: 38px; gap: 8px; font-size: 12px; } /* 排列造型配件切換 */
+.editor-check input { width: 18px; height: 18px; accent-color: var(--brand-lavender-deep); } /* 增加核取方塊點擊面積 */
+.editor-advanced { padding: 9px 11px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; } /* 將進階設定保持收合 */
+.editor-advanced summary { min-height: 34px; cursor: pointer; color: #ded3f1; font-size: 12px; font-weight: 700; } /* 顯示進階設定標籤 */
+.editor-advanced[open] { display: grid; gap: 10px; } /* 展開後垂直排列行為參數 */
+.editor-advanced label input[type="range"] { width: 100%; accent-color: var(--brand-lavender); } /* 使用品牌色滑桿 */
+.character-editor-status { min-height: 35px; margin-top: 10px; font-size: 12px; } /* 提示即時預覽及儲存結果 */
+.character-editor-actions { grid-template-columns: 1fr 1fr; gap: 8px; } /* 並排恢復預設與儲存操作 */
+.character-editor-actions button { min-height: var(--control-height); font-size: 12px; } /* 確保編輯操作易於點選 */
+.modal-overlay { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: 20px; background: rgba(10, 13, 29, 0.58); backdrop-filter: blur(5px); } /* 集中呈現設定及操作說明並阻止背景點擊 */
+.modal-overlay[hidden] { display: none; } /* 關閉時移除遮罩及互動 */
+.modal-card { position: relative; width: min(440px, 100%); max-height: min(82dvh, 720px); overflow: auto; padding: 26px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 24px; color: var(--text-main); background: rgba(34, 33, 55, 0.97); box-shadow: 0 22px 70px rgba(5, 6, 18, 0.42); } /* 使用柔和暗色卡片承載設定與操作提示 */
+.modal-close { position: absolute; top: 12px; right: 12px; min-width: 44px; min-height: 44px; border: 0; border-radius: 14px; color: var(--text-main); cursor: pointer; font-size: 22px; background: rgba(255, 255, 255, 0.08); } /* 提供一致的關閉操作 */
+.modal-kicker { margin: 0 0 6px; color: #ccb9f2; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; } /* 顯示設定視窗識別 */
+.modal-card h2 { margin: 0 44px 18px 0; font-size: 20px; } /* 突出設定及教學標題 */
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); } /* 以清晰列項呈現場景設定 */
+.setting-row span { display: grid; gap: 3px; } /* 堆疊設定標題及說明 */
+.setting-row strong { font-size: 14px; } /* 確保一般操作文字易讀 */
+.setting-row small { color: var(--text-muted); font-size: 12px; } /* 提供精簡設定說明 */
+.setting-row input { width: 20px; height: 20px; accent-color: var(--brand-lavender); } /* 提高設定切換可見度 */
+.modal-primary-button, .modal-secondary-button { width: 100%; min-height: var(--control-height); margin-top: 12px; padding: 8px 13px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 13px; color: var(--text-main); cursor: pointer; font: inherit; font-size: 13px; background: rgba(255, 255, 255, 0.08); } /* 統一設定及引導操作的觸控按鈕 */
+.modal-primary-button { color: var(--text-dark); font-weight: 700; background: #e5d8ff; } /* 突出主要確認操作 */
+.modal-note { min-height: 18px; margin: 8px 0 0; color: var(--text-muted); font-size: 12px; } /* 顯示開發者模式切換結果 */
+.guide-card ol { display: grid; gap: 12px; margin: 16px 0 8px; padding-left: 23px; color: #e6deef; font-size: 14px; line-height: 1.6; } /* 讓初次使用步驟簡潔易讀 */
+.guide-card li::marker { color: #d0bff1; font-weight: 700; } /* 以品牌色標示步驟 */
+.worldInfo-open .passport-hud, .worldInfo-open .world-tool-bar, .object-selected .passport-hud, .object-selected .world-info-panel, .object-selected .world-tool-bar, .editor-open .passport-hud, .editor-open .world-info-panel, .editor-open .world-tool-bar { visibility: hidden; pointer-events: none; } /* 手機與桌面主要資訊面板開啟時讓場景保持清爽 */
+.modal-overlay button:focus-visible, .modal-overlay input:focus-visible { outline: 2px solid #fff0bf; outline-offset: 3px; } /* 提供設定視窗鍵盤焦點提示 */
+body:not(.island-entered) .game-hud, body:not(.island-entered) .island-label-layer, body:not(.island-entered) .passport-hud, body:not(.island-entered) .world-tool-bar, body:not(.island-entered) .world-info-panel, body:not(.island-entered) .world-object-card, body:not(.island-entered) #developerPanel { visibility: hidden; pointer-events: none; } /* 登島前隱藏並停用所有場景操作介面 */
+body:not(.developer-mode) #cameraPanel { display: none; } /* 一般使用者不顯示技術相機面板 */
+@media (max-width: 760px) { .game-hud { grid-template-columns: 1fr auto; min-height: 66px; padding: 8px 10px; } .game-title { font-size: 14px; } .world-breadcrumb { font-size: 11px; } .world-breadcrumb button { max-width: 98px; } .interaction-mode-controls { position: absolute; top: 68px; left: 50%; max-width: calc(100vw - 20px); transform: translateX(-50%); } .interaction-mode-controls button { min-height: 42px; padding: 6px 12px; font-size: 12px; } .player-actions { gap: 5px; } .player-status { max-width: 135px; } .player-identity { min-width: 0; } .player-identity strong { max-width: 73px; } .hud-icon-button, .hud-quiet-button { min-width: 42px; min-height: 42px; } .hud-quiet-button { padding: 0 8px; font-size: 11px; } .world-info-panel { right: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px; width: min(190px, calc(50vw - 12px)); } .world-info-panel summary { gap: 6px; padding: 9px 10px; } .world-info-summary { gap: 4px 8px; font-size: 10px; } .world-info-content { padding: 0 10px 10px; } .world-info-list div { font-size: 11px; } .passport-hud { right: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; width: min(172px, calc(50vw - 14px)); min-width: 0; padding: 8px 9px; transform: translateX(-50%); } .passport-heading { font-size: 11px; } .world-tool-bar { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); flex-direction: column; gap: 3px; padding: 5px; } .world-tool-bar button { min-width: 42px; min-height: 42px; } .world-tool-bar output, .toolbar-divider { display: none; } .world-object-card, .character-editor-panel { top: auto; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); left: 8px; width: auto; max-height: min(54dvh, 470px); padding: 14px; border-radius: 21px 21px 15px 15px; transform: none; } .world-object-card { overflow-y: auto; } .character-editor-panel { max-height: min(70dvh, 620px); } .developer-panel { top: 118px; right: 10px; width: min(320px, calc(100vw - 20px)); max-height: 65dvh; } .modal-overlay { align-items: end; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); } .modal-card { max-height: min(82dvh, 720px); padding: 24px 20px; border-radius: 24px 24px 18px 18px; } .passport-stamp-list { max-height: 32dvh; overflow-y: auto; } .object-selected .world-info-panel, .object-selected .passport-hud, .object-selected .world-tool-bar, .editor-open .world-info-panel, .editor-open .passport-hud, .editor-open .world-tool-bar { display: none; } } /* 手機以安全區與底部資訊抽屜配置避免面板相互重疊 */
+@media (max-width: 390px) { .game-hud { padding-right: 7px; padding-left: 7px; } .player-status { gap: 5px; padding: 3px 5px; } .player-avatar { width: 28px; height: 28px; } .player-identity strong { max-width: 60px; } .world-info-panel { width: calc(50vw - 16px); } .passport-hud { width: calc(50vw - 18px); } .passport-toggle { font-size: 10px; } } /* 對窄手機縮減 HUD 文字與底部面板寬度 */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } } /* 尊重使用者減少動畫的系統偏好 */
+@media (max-width: 760px) { .world-info-panel { width: min(145px, calc(40vw - 16px)); } .passport-hud { right: 70px; left: auto; width: min(172px, calc(50vw - 50px)); transform: none; } .worldInfo-open .world-info-panel { width: min(340px, calc(100vw - 20px)); max-height: 58dvh; overflow-y: auto; } } /* 將手機底部摘要、護照與工具列分成互不重疊的三欄 */
+@media (max-width: 390px) { .world-info-panel { width: min(140px, calc(40vw - 16px)); } .passport-hud { right: 68px; width: min(160px, calc(50vw - 50px)); } .worldInfo-open .world-info-panel { width: calc(100vw - 20px); } } /* 為窄手機保留護照與垂直工具列的間距 */
+@media (max-width: 760px) { .island-label-layer { inset: 124px 6px auto; display: flex; height: 40px; align-items: center; justify-content: center; gap: 4px; overflow-x: auto; overflow-y: hidden; } .island-label-button { position: relative; top: auto !important; left: auto !important; flex: 1 0 auto; max-width: 108px; min-height: 36px; padding: 5px 7px; transform: none; font-size: 10px; } } /* 手機將島名固定排成直達列，避免投影標籤互相覆蓋 */

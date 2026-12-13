@@ -1,0 +1,14 @@
+{
+  "name": "lavender-cloud-island-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "薰衣草雲端小島多人測驗伺服器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
